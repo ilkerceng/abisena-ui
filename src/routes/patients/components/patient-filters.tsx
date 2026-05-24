@@ -4,13 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
+import { FilterSelect } from '@/routes/patients/components/filter-select'
 import { usePatientSearchParams } from '@/routes/patients/hooks/use-patient-search-params'
 import {
   PATIENT_DEPARTMENTS,
@@ -138,38 +132,6 @@ export function PatientFilters() {
           </div>
         ) : null}
       </div>
-    </div>
-  )
-}
-
-interface FilterSelectProps<T extends string> {
-  label: string
-  value: T
-  onValueChange: (value: T) => void
-  options: { value: T; label: string }[]
-}
-
-function FilterSelect<T extends string>({
-  label,
-  value,
-  onValueChange,
-  options,
-}: FilterSelectProps<T>) {
-  return (
-    <div className="space-y-1.5">
-      <label className="text-xs font-medium text-muted-foreground">{label}</label>
-      <Select value={value} onValueChange={(v) => onValueChange(v as T)}>
-        <SelectTrigger aria-label={label}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((option) => (
-            <SelectItem key={option.value} value={option.value}>
-              {option.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
     </div>
   )
 }

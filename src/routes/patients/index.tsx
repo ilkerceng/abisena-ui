@@ -27,7 +27,7 @@ export const Route = createFileRoute('/patients/')({
 function PatientsPage() {
   const { t, i18n } = useTranslation('patients')
   const { t: tc } = useTranslation('common')
-  const { params } = usePatientSearchParams()
+  const { params, hasActiveFilters } = usePatientSearchParams()
   const locale = i18n.language.startsWith('tr') ? 'tr' : 'en'
 
   const {
@@ -51,9 +51,7 @@ function PatientsPage() {
     return sortPatients(filtered, params.sort ?? 'appointmentDate_desc')
   }, [patients, params, locale])
 
-  const hasFilters = Boolean(
-    params.search || params.status || params.department || params.priority,
-  )
+  const hasFilters = hasActiveFilters
 
   return (
     <div className="space-y-6">
