@@ -1,5 +1,6 @@
+import { useVirtualizer } from '@tanstack/react-virtual'
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -21,7 +22,6 @@ import {
 import {
   BooleanCell,
   SortableTableHead,
-  Table,
   TableBody,
   TableCell,
   TableHead,
@@ -30,6 +30,7 @@ import {
   TextCell,
 } from '@/components/ui/table'
 import { formatDate, type AppLocale } from '@/lib/date'
+import { cn } from '@/lib/utils'
 import { usePatientSearchParams } from '@/routes/patients/hooks/use-patient-search-params'
 import { PatientFormDialog } from '@/routes/patients/components/patient-form-dialog'
 import { PatientPriorityBadge } from '@/routes/patients/components/patient-priority-badge'
@@ -42,6 +43,9 @@ import {
   getColumnSortDirection,
   toggleColumnSort,
 } from '@/routes/patients/utils/patient-sorting'
+
+const ROW_HEIGHT = 49
+const COLUMN_COUNT = 19
 
 interface PatientTableProps {
   patients: Patient[]
@@ -68,8 +72,23 @@ export function PatientTable({
   const currentSort = params.sort
   const locale = (i18n.language.startsWith('tr') ? 'tr' : 'en') as AppLocale
 
+  const scrollRef = useRef<HTMLDivElement>(null)
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null)
   const [deletingPatient, setDeletingPatient] = useState<Patient | null>(null)
+
+  const rowVirtualizer = useVirtualizer({
+    count: patients.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ROW_HEIGHT,
+    overscan: 10,
+  })
+
+  const virtualRows = rowVirtualizer.getVirtualItems()
+  const paddingTop = virtualRows.length > 0 ? virtualRows[0].start : 0
+  const paddingBottom =
+    virtualRows.length > 0
+      ? rowVirtualizer.getTotalSize() - virtualRows[virtualRows.length - 1].end
+      : 0
 
   const getDepartmentLabel = (department: string) => {
     const key = normalizeDepartment(department)
@@ -82,132 +101,101 @@ export function PatientTable({
   return (
     <>
       <div className="rounded-xl border bg-card shadow-sm">
-        <Table className="min-w-[2200px]">
-          <TableHeader>
-            <TableRow>
-              <SortableTableHead
-                className="sticky left-0 z-10 min-w-[140px] bg-card"
-                label={t('columns.fullName')}
-                sortDirection={getColumnSortDirection(
-                  currentSort,
-                  'fullName_asc',
-                  'fullName_desc',
-                )}
-                onSort={() =>
-                  setSort(
-                    toggleColumnSort(currentSort, 'fullName_asc', 'fullName_desc'),
-                  )
-                }
-              />
-              <TableHead>{t('columns.birthDate')}</TableHead>
-              <SortableTableHead
-                label={t('columns.appointmentDate')}
-                sortDirection={getColumnSortDirection(
-                  currentSort,
-                  'appointmentDate_asc',
-                  'appointmentDate_desc',
-                )}
-                onSort={() =>
-                  setSort(
-                    toggleColumnSort(
-                      currentSort,
-                      'appointmentDate_asc',
-                      'appointmentDate_desc',
-                    ),
-                  )
-                }
-              />
-              <TableHead>{t('columns.createdAt')}</TableHead>
-              <TableHead>{t('columns.department')}</TableHead>
-              <TableHead>{t('columns.status')}</TableHead>
-              <TableHead>{t('columns.priority')}</TableHead>
-              <TableHead className="min-w-[120px]">{t('columns.bloodType')}</TableHead>
-              <TableHead className="text-right">{t('columns.score')}</TableHead>
-              <TableHead className="min-w-[140px]">{t('columns.diagnosisTr')}</TableHead>
-              <TableHead className="min-w-[140px]">{t('columns.diagnosisEn')}</TableHead>
-              <TableHead className="min-w-[160px]">{t('columns.noteTr')}</TableHead>
-              <TableHead className="min-w-[160px]">{t('columns.noteEn')}</TableHead>
-              <TableHead>{t('columns.isInsured')}</TableHead>
-              <TableHead className="min-w-[120px]">{t('columns.isFollowUp')}</TableHead>
-              <TableHead>{t('columns.isVaccinated')}</TableHead>
-              <TableHead className="min-w-[120px]">{t('columns.tags')}</TableHead>
-              <TableHead className="min-w-[140px]">{t('columns.notes')}</TableHead>
-              <TableHead className="sticky right-0 z-10 w-[70px] bg-card">
-                <span className="sr-only">{tc('actions')}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {patients.map((patient) => (
-              <TableRow key={patient.id}>
-                <TableCell className="sticky left-0 z-10 bg-card font-medium">
-                  {patient.fullName}
-                </TableCell>
-                <TableCell className="min-w-[120px]">{formatPatientDate(patient.birthDate)}</TableCell>
-                <TableCell className="min-w-[140px]">{formatPatientDate(patient.appointmentDate)}</TableCell>
-                <TableCell className="min-w-[160px]">{formatPatientDate(patient.createdAt)}</TableCell>
-                <TableCell>{getDepartmentLabel(patient.department)}</TableCell>
-                <TableCell>
-                  <PatientStatusBadge status={patient.status} />
-                </TableCell>
-                <TableCell>
-                  <PatientPriorityBadge priority={patient.priority} />
-                </TableCell>
-                <TableCell>{patient.bloodType}</TableCell>
-                <TableCell className="text-right">{patient.score}</TableCell>
-                <TableCell className="max-w-[180px]">
-                  <TextCell value={patient.diagnosis_tr} className="block truncate" />
-                </TableCell>
-                <TableCell className="max-w-[180px]">
-                  <TextCell value={patient.diagnosis_en} className="block truncate" />
-                </TableCell>
-                <TableCell className="max-w-[200px]">
-                  <TextCell value={patient.note_tr} className="block truncate" />
-                </TableCell>
-                <TableCell className="max-w-[200px]">
-                  <TextCell value={patient.note_en} className="block truncate" />
-                </TableCell>
-                <TableCell>
-                  <BooleanCell value={patient.isInsured} />
-                </TableCell>
-                <TableCell>
-                  <BooleanCell value={patient.isFollowUp} />
-                </TableCell>
-                <TableCell>
-                  <BooleanCell value={patient.isVaccinated} />
-                </TableCell>
-                <TableCell>
-                  <PatientTagsCell tags={patient.tags} />
-                </TableCell>
-                <TableCell className="max-w-[200px]">
-                  <TextCell value={patient.notes} className="block truncate" />
-                </TableCell>
-                <TableCell className="sticky right-0 z-10 bg-card">
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" aria-label={tc('actions')}>
-                        <MoreHorizontal className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => setEditingPatient(patient)}>
-                        <Pencil className="h-4 w-4" />
-                        {tc('edit')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        className="text-destructive focus:text-destructive"
-                        onClick={() => setDeletingPatient(patient)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        {tc('delete')}
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </TableCell>
+        <div
+          ref={scrollRef}
+          className="relative max-h-[min(70vh,720px)] overflow-auto"
+        >
+          <table className={cn('min-w-[2200px] w-full caption-bottom text-sm')}>
+            <TableHeader className="sticky top-0 z-20 bg-card shadow-[0_1px_0_0_hsl(var(--border))]">
+              <TableRow>
+                <SortableTableHead
+                  className="sticky left-0 z-30 min-w-[140px] bg-card"
+                  label={t('columns.fullName')}
+                  sortDirection={getColumnSortDirection(
+                    currentSort,
+                    'fullName_asc',
+                    'fullName_desc',
+                  )}
+                  onSort={() =>
+                    setSort(
+                      toggleColumnSort(currentSort, 'fullName_asc', 'fullName_desc'),
+                    )
+                  }
+                />
+                <TableHead>{t('columns.birthDate')}</TableHead>
+                <SortableTableHead
+                  label={t('columns.appointmentDate')}
+                  sortDirection={getColumnSortDirection(
+                    currentSort,
+                    'appointmentDate_asc',
+                    'appointmentDate_desc',
+                  )}
+                  onSort={() =>
+                    setSort(
+                      toggleColumnSort(
+                        currentSort,
+                        'appointmentDate_asc',
+                        'appointmentDate_desc',
+                      ),
+                    )
+                  }
+                />
+                <TableHead>{t('columns.createdAt')}</TableHead>
+                <TableHead>{t('columns.department')}</TableHead>
+                <TableHead>{t('columns.status')}</TableHead>
+                <TableHead>{t('columns.priority')}</TableHead>
+                <TableHead className="min-w-[120px]">{t('columns.bloodType')}</TableHead>
+                <TableHead className="text-right">{t('columns.score')}</TableHead>
+                <TableHead className="min-w-[140px]">{t('columns.diagnosisTr')}</TableHead>
+                <TableHead className="min-w-[140px]">{t('columns.diagnosisEn')}</TableHead>
+                <TableHead className="min-w-[160px]">{t('columns.noteTr')}</TableHead>
+                <TableHead className="min-w-[160px]">{t('columns.noteEn')}</TableHead>
+                <TableHead>{t('columns.isInsured')}</TableHead>
+                <TableHead className="min-w-[120px]">{t('columns.isFollowUp')}</TableHead>
+                <TableHead>{t('columns.isVaccinated')}</TableHead>
+                <TableHead className="min-w-[120px]">{t('columns.tags')}</TableHead>
+                <TableHead className="min-w-[140px]">{t('columns.notes')}</TableHead>
+                <TableHead className="sticky right-0 z-30 w-[70px] bg-card">
+                  <span className="sr-only">{tc('actions')}</span>
+                </TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {paddingTop > 0 ? (
+                <tr aria-hidden="true">
+                  <td
+                    colSpan={COLUMN_COUNT}
+                    className="border-0 p-0"
+                    style={{ height: paddingTop }}
+                  />
+                </tr>
+              ) : null}
+              {virtualRows.map((virtualRow) => {
+                const patient = patients[virtualRow.index]
+                return (
+                  <PatientTableRow
+                    key={patient.id}
+                    patient={patient}
+                    formatPatientDate={formatPatientDate}
+                    getDepartmentLabel={getDepartmentLabel}
+                    onEdit={setEditingPatient}
+                    onDelete={setDeletingPatient}
+                    tc={tc}
+                  />
+                )
+              })}
+              {paddingBottom > 0 ? (
+                <tr aria-hidden="true">
+                  <td
+                    colSpan={COLUMN_COUNT}
+                    className="border-0 p-0"
+                    style={{ height: paddingBottom }}
+                  />
+                </tr>
+              ) : null}
+            </TableBody>
+          </table>
+        </div>
       </div>
 
       <PatientFormDialog
@@ -253,5 +241,94 @@ export function PatientTable({
         </DialogContent>
       </Dialog>
     </>
+  )
+}
+
+interface PatientTableRowProps {
+  patient: Patient
+  formatPatientDate: (value: string) => string
+  getDepartmentLabel: (department: string) => string
+  onEdit: (patient: Patient) => void
+  onDelete: (patient: Patient) => void
+  tc: ReturnType<typeof useTranslation<'common'>>['t']
+}
+
+function PatientTableRow({
+  patient,
+  formatPatientDate,
+  getDepartmentLabel,
+  onEdit,
+  onDelete,
+  tc,
+}: PatientTableRowProps) {
+  return (
+    <TableRow style={{ height: ROW_HEIGHT }}>
+      <TableCell className="sticky left-0 z-10 bg-card font-medium">
+        {patient.fullName}
+      </TableCell>
+      <TableCell className="min-w-[120px]">{formatPatientDate(patient.birthDate)}</TableCell>
+      <TableCell className="min-w-[140px]">
+        {formatPatientDate(patient.appointmentDate)}
+      </TableCell>
+      <TableCell className="min-w-[160px]">{formatPatientDate(patient.createdAt)}</TableCell>
+      <TableCell>{getDepartmentLabel(patient.department)}</TableCell>
+      <TableCell>
+        <PatientStatusBadge status={patient.status} />
+      </TableCell>
+      <TableCell>
+        <PatientPriorityBadge priority={patient.priority} />
+      </TableCell>
+      <TableCell>{patient.bloodType}</TableCell>
+      <TableCell className="text-right">{patient.score}</TableCell>
+      <TableCell className="max-w-[180px]">
+        <TextCell value={patient.diagnosis_tr} className="block truncate" />
+      </TableCell>
+      <TableCell className="max-w-[180px]">
+        <TextCell value={patient.diagnosis_en} className="block truncate" />
+      </TableCell>
+      <TableCell className="max-w-[200px]">
+        <TextCell value={patient.note_tr} className="block truncate" />
+      </TableCell>
+      <TableCell className="max-w-[200px]">
+        <TextCell value={patient.note_en} className="block truncate" />
+      </TableCell>
+      <TableCell>
+        <BooleanCell value={patient.isInsured} />
+      </TableCell>
+      <TableCell>
+        <BooleanCell value={patient.isFollowUp} />
+      </TableCell>
+      <TableCell>
+        <BooleanCell value={patient.isVaccinated} />
+      </TableCell>
+      <TableCell>
+        <PatientTagsCell tags={patient.tags} />
+      </TableCell>
+      <TableCell className="max-w-[200px]">
+        <TextCell value={patient.notes} className="block truncate" />
+      </TableCell>
+      <TableCell className="sticky right-0 z-10 bg-card">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label={tc('actions')}>
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => onEdit(patient)}>
+              <Pencil className="h-4 w-4" />
+              {tc('edit')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onClick={() => onDelete(patient)}
+            >
+              <Trash2 className="h-4 w-4" />
+              {tc('delete')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TableCell>
+    </TableRow>
   )
 }
