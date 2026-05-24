@@ -47,6 +47,13 @@ import {
 const ROW_HEIGHT = 49
 const COLUMN_COUNT = 19
 
+const tableHeaderClass =
+  'sticky top-0 z-20 bg-muted shadow-[0_1px_0_0_hsl(var(--border))] [&_th]:bg-muted'
+const stickyLeftHeadClass = 'sticky left-0 z-40 min-w-[140px] bg-muted'
+const stickyRightHeadClass = 'sticky right-0 z-40 w-[70px] bg-muted'
+const stickyLeftCellClass = 'sticky left-0 z-10 bg-card font-medium'
+const stickyRightCellClass = 'sticky right-0 z-10 bg-card'
+
 interface PatientTableProps {
   patients: Patient[]
   onUpdate: (
@@ -100,16 +107,18 @@ export function PatientTable({
 
   return (
     <>
-      <div className="rounded-xl border bg-card shadow-sm">
-        <div
-          ref={scrollRef}
-          className="relative max-h-[min(70vh,720px)] overflow-auto"
-        >
+      <div
+        ref={scrollRef}
+        className={cn(
+          'relative max-h-[min(70vh,720px)] overflow-auto',
+          'rounded-xl border bg-card shadow-sm',
+        )}
+      >
           <table className={cn('min-w-[2200px] w-full caption-bottom text-sm')}>
-            <TableHeader className="sticky top-0 z-20 bg-card shadow-[0_1px_0_0_hsl(var(--border))]">
+            <TableHeader className={tableHeaderClass}>
               <TableRow>
                 <SortableTableHead
-                  className="sticky left-0 z-30 min-w-[140px] bg-card"
+                  className={stickyLeftHeadClass}
                   label={t('columns.fullName')}
                   sortDirection={getColumnSortDirection(
                     currentSort,
@@ -155,7 +164,7 @@ export function PatientTable({
                 <TableHead>{t('columns.isVaccinated')}</TableHead>
                 <TableHead className="min-w-[120px]">{t('columns.tags')}</TableHead>
                 <TableHead className="min-w-[140px]">{t('columns.notes')}</TableHead>
-                <TableHead className="sticky right-0 z-30 w-[70px] bg-card">
+                <TableHead className={stickyRightHeadClass}>
                   <span className="sr-only">{tc('actions')}</span>
                 </TableHead>
               </TableRow>
@@ -195,7 +204,6 @@ export function PatientTable({
               ) : null}
             </TableBody>
           </table>
-        </div>
       </div>
 
       <PatientFormDialog
@@ -263,7 +271,7 @@ function PatientTableRow({
 }: PatientTableRowProps) {
   return (
     <TableRow style={{ height: ROW_HEIGHT }}>
-      <TableCell className="sticky left-0 z-10 bg-card font-medium">
+      <TableCell className={stickyLeftCellClass}>
         {patient.fullName}
       </TableCell>
       <TableCell className="min-w-[120px]">{formatPatientDate(patient.birthDate)}</TableCell>
@@ -307,7 +315,7 @@ function PatientTableRow({
       <TableCell className="max-w-[200px]">
         <TextCell value={patient.notes} className="block truncate" />
       </TableCell>
-      <TableCell className="sticky right-0 z-10 bg-card">
+      <TableCell className={stickyRightCellClass}>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" aria-label={tc('actions')}>
