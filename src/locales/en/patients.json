@@ -4,11 +4,11 @@
   "addPatient": "Add patient",
   "editPatient": "Edit patient",
   "newPatient": "New patient",
-  "searchPlaceholder": "Search by name, diagnosis, or tags…",
+  "searchPlaceholder": "Search by name…",
   "totalPatients": "{{count}} patients",
   "filteredPatients": "{{count}} of {{total}} patients",
   "columns": {
-    "fullName": "Patient",
+    "fullName": "Name",
     "birthDate": "Birth date",
     "appointmentDate": "Appointment",
     "createdAt": "Created",

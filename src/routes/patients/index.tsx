@@ -25,10 +25,9 @@ export const Route = createFileRoute('/patients/')({
 })
 
 function PatientsPage() {
-  const { t, i18n } = useTranslation('patients')
+  const { t } = useTranslation('patients')
   const { t: tc } = useTranslation('common')
   const { params, hasActiveFilters } = usePatientSearchParams()
-  const locale = i18n.language.startsWith('tr') ? 'tr' : 'en'
 
   const {
     patients,
@@ -47,9 +46,9 @@ function PatientsPage() {
   const [createOpen, setCreateOpen] = useState(false)
 
   const filteredPatients = useMemo(() => {
-    const filtered = filterPatients(patients, params, locale)
+    const filtered = filterPatients(patients, params)
     return sortPatients(filtered, params.sort ?? 'appointmentDate_desc')
-  }, [patients, params, locale])
+  }, [patients, params])
 
   const hasFilters = hasActiveFilters
 

@@ -4,11 +4,11 @@
   "addPatient": "Hasta ekle",
   "editPatient": "Hastayı düzenle",
   "newPatient": "Yeni hasta",
-  "searchPlaceholder": "İsim, tanı veya etiket ara…",
+  "searchPlaceholder": "İsim ile arama yapın…",
   "totalPatients": "{{count}} hasta",
   "filteredPatients": "{{total}} hastadan {{count}} tanesi",
   "columns": {
-    "fullName": "Hasta",
+    "fullName": "Ad",
     "birthDate": "Doğum Tarihi",
     "appointmentDate": "Randevu Tarihi",
     "createdAt": "Oluşturulma Tarihi",

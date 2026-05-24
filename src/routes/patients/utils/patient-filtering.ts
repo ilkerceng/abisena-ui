@@ -5,38 +5,19 @@ import {
   STATUS_TO_API,
 } from '@/routes/patients/types/patient.types'
 
-function matchesSearch(patient: Patient, search: string, locale: 'en' | 'tr'): boolean {
+function matchesSearch(patient: Patient, search: string): boolean {
   const query = search.trim().toLowerCase()
   if (!query) return true
 
-  const diagnosis =
-    locale === 'tr' ? patient.diagnosis_tr : patient.diagnosis_en
-
-  const haystack = [
-    patient.fullName,
-    patient.department,
-    patient.status,
-    patient.priority,
-    diagnosis,
-    patient.note_tr,
-    patient.note_en,
-    patient.bloodType,
-    patient.notes ?? '',
-    ...patient.tags,
-  ]
-    .join(' ')
-    .toLowerCase()
-
-  return haystack.includes(query)
+  return patient.fullName.toLowerCase().includes(query)
 }
 
 export function filterPatients(
   patients: Patient[],
   params: PatientSearchParams,
-  locale: 'en' | 'tr' = 'en',
 ): Patient[] {
   return patients.filter((patient) => {
-    if (params.search && !matchesSearch(patient, params.search, locale)) {
+    if (params.search && !matchesSearch(patient, params.search)) {
       return false
     }
 
