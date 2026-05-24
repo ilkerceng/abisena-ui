@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
-const VISIBLE_TAG_COUNT = 2
+const VISIBLE_TAG_COUNT = 1
 
 interface PatientTagsCellProps {
   tags: string[]
@@ -25,7 +25,7 @@ export function PatientTagsCell({ tags }: PatientTagsCellProps) {
   return (
     <div className="flex max-w-[200px] items-center gap-1 whitespace-nowrap">
       {visible.map((tag) => (
-        <Badge key={tag} variant="secondary" className="max-w-[80px] shrink-0 truncate text-xs">
+        <Badge key={tag} variant="secondary" className="max-w-[100px] shrink-0 truncate text-xs">
           {tag}
         </Badge>
       ))}
