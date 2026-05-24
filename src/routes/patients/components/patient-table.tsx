@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import {
   BooleanCell,
+  SortableTableHead,
   Table,
   TableBody,
   TableCell,
@@ -29,6 +30,7 @@ import {
   TextCell,
 } from '@/components/ui/table'
 import { formatDate, type AppLocale } from '@/lib/date'
+import { usePatientSearchParams } from '@/routes/patients/hooks/use-patient-search-params'
 import { PatientFormDialog } from '@/routes/patients/components/patient-form-dialog'
 import { PatientPriorityBadge } from '@/routes/patients/components/patient-priority-badge'
 import { PatientStatusBadge } from '@/routes/patients/components/patient-status-badge'
@@ -36,6 +38,10 @@ import { PatientTagsCell } from '@/routes/patients/components/patient-tags-cell'
 import type { PatientFormValues } from '@/routes/patients/schemas/patient-schema'
 import type { Patient } from '@/routes/patients/types/patient.types'
 import { normalizeDepartment } from '@/routes/patients/types/patient.types'
+import {
+  getColumnSortDirection,
+  toggleColumnSort,
+} from '@/routes/patients/utils/patient-sorting'
 
 interface PatientTableProps {
   patients: Patient[]
@@ -58,6 +64,8 @@ export function PatientTable({
 }: PatientTableProps) {
   const { t, i18n } = useTranslation('patients')
   const { t: tc } = useTranslation('common')
+  const { params, setSort } = usePatientSearchParams()
+  const currentSort = params.sort
   const locale = (i18n.language.startsWith('tr') ? 'tr' : 'en') as AppLocale
 
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null)
@@ -77,11 +85,38 @@ export function PatientTable({
         <Table className="min-w-[2200px]">
           <TableHeader>
             <TableRow>
-              <TableHead className="sticky left-0 z-10 min-w-[140px] bg-card">
-                {t('columns.fullName')}
-              </TableHead>
+              <SortableTableHead
+                className="sticky left-0 z-10 min-w-[140px] bg-card"
+                label={t('columns.fullName')}
+                sortDirection={getColumnSortDirection(
+                  currentSort,
+                  'fullName_asc',
+                  'fullName_desc',
+                )}
+                onSort={() =>
+                  setSort(
+                    toggleColumnSort(currentSort, 'fullName_asc', 'fullName_desc'),
+                  )
+                }
+              />
               <TableHead>{t('columns.birthDate')}</TableHead>
-              <TableHead>{t('columns.appointmentDate')}</TableHead>
+              <SortableTableHead
+                label={t('columns.appointmentDate')}
+                sortDirection={getColumnSortDirection(
+                  currentSort,
+                  'appointmentDate_asc',
+                  'appointmentDate_desc',
+                )}
+                onSort={() =>
+                  setSort(
+                    toggleColumnSort(
+                      currentSort,
+                      'appointmentDate_asc',
+                      'appointmentDate_desc',
+                    ),
+                  )
+                }
+              />
               <TableHead>{t('columns.createdAt')}</TableHead>
               <TableHead>{t('columns.department')}</TableHead>
               <TableHead>{t('columns.status')}</TableHead>

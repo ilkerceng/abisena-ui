@@ -9,11 +9,9 @@ import { usePatientSearchParams } from '@/routes/patients/hooks/use-patient-sear
 import {
   PATIENT_DEPARTMENTS,
   PATIENT_PRIORITIES,
-  PATIENT_SORT_OPTIONS,
   PATIENT_STATUSES,
   type PatientDepartment,
   type PatientPriority,
-  type PatientSortOption,
   type PatientStatus,
 } from '@/routes/patients/types/patient.types'
 
@@ -26,7 +24,6 @@ export function PatientFilters() {
     setStatus,
     setDepartment,
     setPriority,
-    setSort,
     clearFilters,
     hasActiveFilters,
   } = usePatientSearchParams()
@@ -62,7 +59,7 @@ export function PatientFilters() {
         />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <FilterSelect<PatientStatus | 'all'>
           label={t('filters.status')}
           value={params.status ?? 'all'}
@@ -106,16 +103,6 @@ export function PatientFilters() {
               label: t(`priority.${priority}`),
             })),
           ]}
-        />
-
-        <FilterSelect<PatientSortOption>
-          label={t('filters.sort')}
-          value={params.sort ?? 'appointmentDate_desc'}
-          onValueChange={(value) => setSort(value)}
-          options={PATIENT_SORT_OPTIONS.map((sort) => ({
-            value: sort,
-            label: t(`sort.${sort}`),
-          }))}
         />
 
         {hasActiveFilters ? (

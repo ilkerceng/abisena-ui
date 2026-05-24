@@ -65,7 +65,7 @@ export function usePatientSearchParams() {
   )
 
   const setSort = useCallback(
-    (sort: PatientSortOption) => setParams({ sort }),
+    (sort: PatientSortOption | undefined) => setParams({ sort }),
     [setParams],
   )
 

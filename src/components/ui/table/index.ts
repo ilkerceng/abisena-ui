@@ -1,4 +1,5 @@
 export { BooleanCell } from './boolean-cell'
+export { SortableTableHead, type SortDirection } from './sortable-table-head'
 export {
   Table,
   TableBody,

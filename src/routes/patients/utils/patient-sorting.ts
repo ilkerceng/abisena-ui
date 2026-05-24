@@ -42,3 +42,23 @@ export function sortPatients(
 
   return sorted
 }
+
+export function getColumnSortDirection(
+  currentSort: PatientSortOption | undefined,
+  ascOption: PatientSortOption,
+  descOption: PatientSortOption,
+): 'asc' | 'desc' | null {
+  if (currentSort === ascOption) return 'asc'
+  if (currentSort === descOption) return 'desc'
+  return null
+}
+
+export function toggleColumnSort(
+  currentSort: PatientSortOption | undefined,
+  ascOption: PatientSortOption,
+  descOption: PatientSortOption,
+): PatientSortOption | undefined {
+  if (currentSort === ascOption) return descOption
+  if (currentSort === descOption) return undefined
+  return ascOption
+}
