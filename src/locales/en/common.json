@@ -1,0 +1,22 @@
+{
+  "appName": "Abisena",
+  "appSubtitle": "Patient Tracking",
+  "language": "Language",
+  "loading": "Loading…",
+  "error": "Something went wrong",
+  "retry": "Try again",
+  "refetch": "Refresh",
+  "cancel": "Cancel",
+  "save": "Save",
+  "create": "Create",
+  "edit": "Edit",
+  "delete": "Delete",
+  "actions": "Actions",
+  "clearFilters": "Clear filters",
+  "noResults": "No results found",
+  "noResultsDescription": "Try adjusting your search or filters.",
+  "confirmDelete": "Delete patient?",
+  "confirmDeleteDescription": "This action removes the patient from your local view. It cannot be undone.",
+  "yes": "Yes",
+  "no": "No"
+}

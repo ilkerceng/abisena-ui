@@ -1,0 +1,106 @@
+{
+  "title": "Patients",
+  "subtitle": "Track appointments, status, and clinical notes",
+  "addPatient": "Add patient",
+  "editPatient": "Edit patient",
+  "newPatient": "New patient",
+  "searchPlaceholder": "Search by name, diagnosis, or tags…",
+  "totalPatients": "{{count}} patients",
+  "filteredPatients": "{{count}} of {{total}} patients",
+  "columns": {
+    "fullName": "Patient",
+    "birthDate": "Birth date",
+    "appointmentDate": "Appointment",
+    "createdAt": "Created",
+    "department": "Department",
+    "status": "Status",
+    "priority": "Priority",
+    "bloodType": "Blood type",
+    "score": "Score",
+    "diagnosisTr": "Diagnosis (TR)",
+    "diagnosisEn": "Diagnosis (EN)",
+    "noteTr": "Note (TR)",
+    "noteEn": "Note (EN)",
+    "isInsured": "Insured",
+    "isFollowUp": "Follow-up",
+    "isVaccinated": "Vaccinated",
+    "tags": "Tags",
+    "notes": "Notes"
+  },
+  "filters": {
+    "status": "Status",
+    "department": "Department",
+    "priority": "Priority",
+    "sort": "Sort by",
+    "all": "All"
+  },
+  "status": {
+    "waiting": "Waiting",
+    "in_examination": "In examination",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "priority": {
+    "urgent": "Urgent",
+    "normal": "Normal"
+  },
+  "department": {
+    "neurology": "Neurology",
+    "internal": "Internal Medicine",
+    "pediatrics": "Pediatrics",
+    "cardiology": "Cardiology",
+    "orthopedics": "Orthopedics"
+  },
+  "sort": {
+    "appointmentDate_desc": "Appointment (newest)",
+    "appointmentDate_asc": "Appointment (oldest)",
+    "fullName_asc": "Name (A–Z)",
+    "fullName_desc": "Name (Z–A)",
+    "score_desc": "Score (high–low)",
+    "score_asc": "Score (low–high)",
+    "createdAt_desc": "Created (newest)"
+  },
+  "validation": {
+    "fullNameMin": "Name must be at least 2 characters",
+    "birthDateRequired": "Birth date is required",
+    "appointmentDateRequired": "Appointment date is required",
+    "bloodTypeRequired": "Blood type is required",
+    "scoreInvalid": "Score must be a number",
+    "scoreMin": "Score must be at least 1",
+    "scoreMax": "Score must be at most 5",
+    "diagnosisTrRequired": "Turkish diagnosis is required",
+    "diagnosisEnRequired": "English diagnosis is required",
+    "noteTrRequired": "Turkish note is required",
+    "noteEnRequired": "English note is required"
+  },
+  "form": {
+    "fullName": "Full name",
+    "birthDate": "Birth date",
+    "appointmentDate": "Appointment date",
+    "department": "Department",
+    "status": "Status",
+    "priority": "Priority",
+    "bloodType": "Blood type",
+    "score": "Risk score (1–5)",
+    "diagnosisTr": "Diagnosis (TR)",
+    "diagnosisEn": "Diagnosis (EN)",
+    "noteTr": "Note (TR)",
+    "noteEn": "Note (EN)",
+    "tags": "Tags (comma-separated)",
+    "notes": "Additional notes",
+    "isInsured": "Insured",
+    "isFollowUp": "Follow-up required",
+    "isVaccinated": "Vaccinated"
+  },
+  "toast": {
+    "created": "Patient created",
+    "updated": "Patient updated",
+    "deleted": "Patient deleted"
+  },
+  "tagsOverflow": {
+    "showAll": "Show all tags ({{count}})"
+  },
+  "loadError": "Failed to load patients",
+  "empty": "No patients yet",
+  "emptyDescription": "Add a patient or wait for data from the server."
+}

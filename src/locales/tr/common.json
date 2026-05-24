@@ -1,0 +1,22 @@
+{
+  "appName": "Abisena",
+  "appSubtitle": "Hasta Takip",
+  "language": "Dil",
+  "loading": "Yükleniyor…",
+  "error": "Bir hata oluştu",
+  "retry": "Tekrar dene",
+  "refetch": "Yenile",
+  "cancel": "İptal",
+  "save": "Kaydet",
+  "create": "Oluştur",
+  "edit": "Düzenle",
+  "delete": "Sil",
+  "actions": "İşlemler",
+  "clearFilters": "Filtreleri temizle",
+  "noResults": "Sonuç bulunamadı",
+  "noResultsDescription": "Arama veya filtreleri değiştirmeyi deneyin.",
+  "confirmDelete": "Hastayı sil?",
+  "confirmDeleteDescription": "Bu işlem hastayı yerel görünümden kaldırır. Geri alınamaz.",
+  "yes": "Evet",
+  "no": "Hayır"
+}

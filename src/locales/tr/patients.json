@@ -1,0 +1,106 @@
+{
+  "title": "Hastalar",
+  "subtitle": "Randevuları, durumu ve klinik notları takip edin",
+  "addPatient": "Hasta ekle",
+  "editPatient": "Hastayı düzenle",
+  "newPatient": "Yeni hasta",
+  "searchPlaceholder": "İsim, tanı veya etiket ara…",
+  "totalPatients": "{{count}} hasta",
+  "filteredPatients": "{{total}} hastadan {{count}} tanesi",
+  "columns": {
+    "fullName": "Hasta",
+    "birthDate": "Doğum Tarihi",
+    "appointmentDate": "Randevu Tarihi",
+    "createdAt": "Oluşturulma Tarihi",
+    "department": "Bölüm",
+    "status": "Durum",
+    "priority": "Öncelik",
+    "bloodType": "Kan grubu",
+    "score": "Skor",
+    "diagnosisTr": "Tanı (TR)",
+    "diagnosisEn": "Tanı (EN)",
+    "noteTr": "Not (TR)",
+    "noteEn": "Not (EN)",
+    "isInsured": "Sigortalı",
+    "isFollowUp": "Takip",
+    "isVaccinated": "Aşılı",
+    "tags": "Etiketler",
+    "notes": "Notlar"
+  },
+  "filters": {
+    "status": "Durum",
+    "department": "Bölüm",
+    "priority": "Öncelik",
+    "sort": "Sırala",
+    "all": "Tümü"
+  },
+  "status": {
+    "waiting": "Bekliyor",
+    "in_examination": "Muayenede",
+    "completed": "Tamamlandı",
+    "cancelled": "İptal"
+  },
+  "priority": {
+    "urgent": "Acil",
+    "normal": "Normal"
+  },
+  "department": {
+    "neurology": "Nöroloji",
+    "internal": "Dahiliye",
+    "pediatrics": "Pediatri",
+    "cardiology": "Kardiyoloji",
+    "orthopedics": "Ortopedi"
+  },
+  "sort": {
+    "appointmentDate_desc": "Randevu (yeniden eskiye)",
+    "appointmentDate_asc": "Randevu (eskiden yeniye)",
+    "fullName_asc": "İsim (A–Z)",
+    "fullName_desc": "İsim (Z–A)",
+    "score_desc": "Skor (yüksek–düşük)",
+    "score_asc": "Skor (düşük–yüksek)",
+    "createdAt_desc": "Oluşturulma (yeniden eskiye)"
+  },
+  "validation": {
+    "fullNameMin": "Ad soyad en az 2 karakter olmalıdır",
+    "birthDateRequired": "Doğum tarihi zorunludur",
+    "appointmentDateRequired": "Randevu tarihi zorunludur",
+    "bloodTypeRequired": "Kan grubu zorunludur",
+    "scoreInvalid": "Skor bir sayı olmalıdır",
+    "scoreMin": "Skor en az 1 olmalıdır",
+    "scoreMax": "Skor en fazla 5 olmalıdır",
+    "diagnosisTrRequired": "Türkçe tanı zorunludur",
+    "diagnosisEnRequired": "İngilizce tanı zorunludur",
+    "noteTrRequired": "Türkçe not zorunludur",
+    "noteEnRequired": "İngilizce not zorunludur"
+  },
+  "form": {
+    "fullName": "Ad soyad",
+    "birthDate": "Doğum tarihi",
+    "appointmentDate": "Randevu tarihi",
+    "department": "Bölüm",
+    "status": "Durum",
+    "priority": "Öncelik",
+    "bloodType": "Kan grubu",
+    "score": "Risk skoru (1–5)",
+    "diagnosisTr": "Tanı (TR)",
+    "diagnosisEn": "Tanı (EN)",
+    "noteTr": "Not (TR)",
+    "noteEn": "Not (EN)",
+    "tags": "Etiketler (virgülle ayırın)",
+    "notes": "Ek notlar",
+    "isInsured": "Sigortalı",
+    "isFollowUp": "Takip gerekli",
+    "isVaccinated": "Aşılı"
+  },
+  "toast": {
+    "created": "Hasta oluşturuldu",
+    "updated": "Hasta güncellendi",
+    "deleted": "Hasta silindi"
+  },
+  "tagsOverflow": {
+    "showAll": "Tüm etiketleri göster ({{count}})"
+  },
+  "loadError": "Hastalar yüklenemedi",
+  "empty": "Henüz hasta yok",
+  "emptyDescription": "Hasta ekleyin veya sunucudan veri bekleyin."
+}

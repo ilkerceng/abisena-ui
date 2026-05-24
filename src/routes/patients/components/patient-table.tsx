@@ -1,0 +1,222 @@
+import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import {
+  BooleanCell,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TextCell,
+} from '@/components/ui/table'
+import { formatDate, type AppLocale } from '@/lib/date'
+import { PatientFormDialog } from '@/routes/patients/components/patient-form-dialog'
+import { PatientPriorityBadge } from '@/routes/patients/components/patient-priority-badge'
+import { PatientStatusBadge } from '@/routes/patients/components/patient-status-badge'
+import { PatientTagsCell } from '@/routes/patients/components/patient-tags-cell'
+import type { PatientFormValues } from '@/routes/patients/schemas/patient-schema'
+import type { Patient } from '@/routes/patients/types/patient.types'
+import { normalizeDepartment } from '@/routes/patients/types/patient.types'
+
+interface PatientTableProps {
+  patients: Patient[]
+  onUpdate: (
+    id: string,
+    values: PatientFormValues,
+    existing: Patient,
+  ) => Promise<unknown>
+  onDelete: (id: string) => Promise<unknown>
+  isUpdating?: boolean
+  isDeleting?: boolean
+}
+
+export function PatientTable({
+  patients,
+  onUpdate,
+  onDelete,
+  isUpdating,
+  isDeleting,
+}: PatientTableProps) {
+  const { t, i18n } = useTranslation('patients')
+  const { t: tc } = useTranslation('common')
+  const locale = (i18n.language.startsWith('tr') ? 'tr' : 'en') as AppLocale
+
+  const [editingPatient, setEditingPatient] = useState<Patient | null>(null)
+  const [deletingPatient, setDeletingPatient] = useState<Patient | null>(null)
+
+  const getDepartmentLabel = (department: string) => {
+    const key = normalizeDepartment(department)
+    return key ? t(`department.${key}`) : department
+  }
+
+  const formatPatientDate = (value: string) =>
+    formatDate(value, 'dd MMM yyyy', locale)
+
+  return (
+    <>
+      <div className="rounded-xl border bg-card shadow-sm">
+        <Table className="min-w-[2200px]">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="sticky left-0 z-10 min-w-[140px] bg-card">
+                {t('columns.fullName')}
+              </TableHead>
+              <TableHead>{t('columns.birthDate')}</TableHead>
+              <TableHead>{t('columns.appointmentDate')}</TableHead>
+              <TableHead>{t('columns.createdAt')}</TableHead>
+              <TableHead>{t('columns.department')}</TableHead>
+              <TableHead>{t('columns.status')}</TableHead>
+              <TableHead>{t('columns.priority')}</TableHead>
+              <TableHead className="min-w-[120px]">{t('columns.bloodType')}</TableHead>
+              <TableHead className="text-right">{t('columns.score')}</TableHead>
+              <TableHead className="min-w-[140px]">{t('columns.diagnosisTr')}</TableHead>
+              <TableHead className="min-w-[140px]">{t('columns.diagnosisEn')}</TableHead>
+              <TableHead className="min-w-[160px]">{t('columns.noteTr')}</TableHead>
+              <TableHead className="min-w-[160px]">{t('columns.noteEn')}</TableHead>
+              <TableHead>{t('columns.isInsured')}</TableHead>
+              <TableHead className="min-w-[120px]">{t('columns.isFollowUp')}</TableHead>
+              <TableHead>{t('columns.isVaccinated')}</TableHead>
+              <TableHead className="min-w-[120px]">{t('columns.tags')}</TableHead>
+              <TableHead className="min-w-[140px]">{t('columns.notes')}</TableHead>
+              <TableHead className="sticky right-0 z-10 w-[70px] bg-card">
+                <span className="sr-only">{tc('actions')}</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {patients.map((patient) => (
+              <TableRow key={patient.id}>
+                <TableCell className="sticky left-0 z-10 bg-card font-medium">
+                  {patient.fullName}
+                </TableCell>
+                <TableCell className="min-w-[120px]">{formatPatientDate(patient.birthDate)}</TableCell>
+                <TableCell className="min-w-[140px]">{formatPatientDate(patient.appointmentDate)}</TableCell>
+                <TableCell className="min-w-[160px]">{formatPatientDate(patient.createdAt)}</TableCell>
+                <TableCell>{getDepartmentLabel(patient.department)}</TableCell>
+                <TableCell>
+                  <PatientStatusBadge status={patient.status} />
+                </TableCell>
+                <TableCell>
+                  <PatientPriorityBadge priority={patient.priority} />
+                </TableCell>
+                <TableCell>{patient.bloodType}</TableCell>
+                <TableCell className="text-right">{patient.score}</TableCell>
+                <TableCell className="max-w-[180px]">
+                  <TextCell value={patient.diagnosis_tr} className="block truncate" />
+                </TableCell>
+                <TableCell className="max-w-[180px]">
+                  <TextCell value={patient.diagnosis_en} className="block truncate" />
+                </TableCell>
+                <TableCell className="max-w-[200px]">
+                  <TextCell value={patient.note_tr} className="block truncate" />
+                </TableCell>
+                <TableCell className="max-w-[200px]">
+                  <TextCell value={patient.note_en} className="block truncate" />
+                </TableCell>
+                <TableCell>
+                  <BooleanCell value={patient.isInsured} />
+                </TableCell>
+                <TableCell>
+                  <BooleanCell value={patient.isFollowUp} />
+                </TableCell>
+                <TableCell>
+                  <BooleanCell value={patient.isVaccinated} />
+                </TableCell>
+                <TableCell>
+                  <PatientTagsCell tags={patient.tags} />
+                </TableCell>
+                <TableCell className="max-w-[200px]">
+                  <TextCell value={patient.notes} className="block truncate" />
+                </TableCell>
+                <TableCell className="sticky right-0 z-10 bg-card">
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" aria-label={tc('actions')}>
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => setEditingPatient(patient)}>
+                        <Pencil className="h-4 w-4" />
+                        {tc('edit')}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="text-destructive focus:text-destructive"
+                        onClick={() => setDeletingPatient(patient)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                        {tc('delete')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      <PatientFormDialog
+        open={Boolean(editingPatient)}
+        onOpenChange={(open) => !open && setEditingPatient(null)}
+        mode="edit"
+        patient={editingPatient ?? undefined}
+        isSubmitting={isUpdating}
+        onSubmit={async (values) => {
+          if (!editingPatient) return
+          await onUpdate(editingPatient.id, values, editingPatient)
+          toast.success(t('toast.updated'))
+          setEditingPatient(null)
+        }}
+      />
+
+      <Dialog
+        open={Boolean(deletingPatient)}
+        onOpenChange={(open) => !open && setDeletingPatient(null)}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{tc('confirmDelete')}</DialogTitle>
+            <DialogDescription>{tc('confirmDeleteDescription')}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeletingPatient(null)}>
+              {tc('cancel')}
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={isDeleting}
+              onClick={async () => {
+                if (!deletingPatient) return
+                await onDelete(deletingPatient.id)
+                toast.success(t('toast.deleted'))
+                setDeletingPatient(null)
+              }}
+            >
+              {tc('delete')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}
