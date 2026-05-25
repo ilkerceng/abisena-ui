@@ -6,9 +6,6 @@ dist-ssr
 *.md
 presentation-screenshots
 scripts
-.env
-.env.local
-.env.*.local
 
 *.log
 .DS_Store
