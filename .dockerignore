@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-ssr
+.git
+.gitignore
+*.md
+presentation-screenshots
+scripts
+.env
+.env.local
+.env.*.local
+
+*.log
+.DS_Store
+.vscode
+.idea

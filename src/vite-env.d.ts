@@ -9,7 +9,8 @@ interface ImportMetaEnv {
   readonly DEV: boolean
   readonly PROD: boolean
   readonly MODE: string
-  /** TODO: Network log API URL — defaults to `/api/network-logs` */
+  readonly VITE_PATIENTS_API_URL: string
+  /** Network log API URL — defaults to `/api/network-logs` */
   readonly VITE_NETWORK_LOG_API_URL?: string
 }
 
