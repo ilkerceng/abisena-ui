@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useEffect, useMemo, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
@@ -22,6 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toInputDate } from '@/lib/date'
+import { scrollToFirstFormError } from '@/lib/form'
 import {
   createPatientFormSchema,
   type PatientFormTranslate,
@@ -104,34 +106,26 @@ export function PatientFormDialog({
     [t, i18n.language],
   )
 
+  const resolver = useMemo(
+    () => zodResolver(patientFormSchema),
+    [patientFormSchema],
+  )
+
   const form = useForm<PatientFormValues>({
     defaultValues,
-    mode: 'onChange',
+    resolver,
+    mode: 'onSubmit',
   })
 
-  const applyZodErrors = useCallback(
-    (values: PatientFormValues) => {
-      const result = patientFormSchema.safeParse(values)
-      form.clearErrors()
+  const formRef = useRef<HTMLFormElement>(null)
+  const shouldScrollToFirstErrorRef = useRef(false)
 
-      if (result.success) {
-        return result.data
-      }
+  useEffect(() => {
+    if (!shouldScrollToFirstErrorRef.current || !formRef.current) return
 
-      for (const issue of result.error.issues) {
-        const field = issue.path[0]
-        if (typeof field === 'string') {
-          form.setError(field as keyof PatientFormValues, {
-            type: issue.code,
-            message: issue.message,
-          })
-        }
-      }
-
-      return null
-    },
-    [form, patientFormSchema],
-  )
+    shouldScrollToFirstErrorRef.current = false
+    scrollToFirstFormError(formRef.current, form.formState.errors)
+  }, [form.formState.errors])
 
   useEffect(() => {
     if (open) {
@@ -149,16 +143,16 @@ export function PatientFormDialog({
     languageRef.current = i18n.language
 
     if (!open || Object.keys(form.formState.errors).length === 0) return
-    applyZodErrors(form.getValues())
-  }, [i18n.language, open, applyZodErrors, form])
+    void form.trigger()
+  }, [i18n.language, open, form])
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const validated = applyZodErrors(form.getValues())
-    if (!validated) return
-
-    await onSubmit(validated)
+  const handleValidSubmit = async (values: PatientFormValues) => {
+    await onSubmit(values)
     onOpenChange(false)
+  }
+
+  const handleInvalidSubmit = () => {
+    shouldScrollToFirstErrorRef.current = true
   }
 
   return (
@@ -171,21 +165,38 @@ export function PatientFormDialog({
           <DialogDescription>{t('subtitle')}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
+        <form
+          ref={formRef}
+          onSubmit={form.handleSubmit(handleValidSubmit, handleInvalidSubmit)}
+          className="space-y-4"
+        >
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label={t('form.fullName')} error={form.formState.errors.fullName?.message}>
+            <FormField
+              name="fullName"
+              label={t('form.fullName')}
+              error={form.formState.errors.fullName?.message}
+            >
               <Input {...form.register('fullName')} />
             </FormField>
 
-            <FormField label={t('form.bloodType')} error={form.formState.errors.bloodType?.message}>
+            <FormField
+              name="bloodType"
+              label={t('form.bloodType')}
+              error={form.formState.errors.bloodType?.message}
+            >
               <Input {...form.register('bloodType')} />
             </FormField>
 
-            <FormField label={t('form.birthDate')} error={form.formState.errors.birthDate?.message}>
+            <FormField
+              name="birthDate"
+              label={t('form.birthDate')}
+              error={form.formState.errors.birthDate?.message}
+            >
               <Input type="date" {...form.register('birthDate')} />
             </FormField>
 
             <FormField
+              name="appointmentDate"
               label={t('form.appointmentDate')}
               error={form.formState.errors.appointmentDate?.message}
             >
@@ -193,6 +204,7 @@ export function PatientFormDialog({
             </FormField>
 
             <EnumSelect
+              name="department"
               label={t('form.department')}
               value={form.watch('department')}
               onChange={(value) =>
@@ -205,6 +217,7 @@ export function PatientFormDialog({
             />
 
             <EnumSelect
+              name="status"
               label={t('form.status')}
               value={form.watch('status')}
               onChange={(value) =>
@@ -217,6 +230,7 @@ export function PatientFormDialog({
             />
 
             <EnumSelect
+              name="priority"
               label={t('form.priority')}
               value={form.watch('priority')}
               onChange={(value) =>
@@ -228,7 +242,7 @@ export function PatientFormDialog({
               }))}
             />
 
-            <FormField label={t('form.score')} error={form.formState.errors.score?.message}>
+            <FormField name="score" label={t('form.score')} error={form.formState.errors.score?.message}>
               <Input
                 type="number"
                 min={1}
@@ -240,6 +254,7 @@ export function PatientFormDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
+              name="diagnosis_tr"
               label={t('form.diagnosisTr')}
               error={form.formState.errors.diagnosis_tr?.message}
             >
@@ -247,26 +262,35 @@ export function PatientFormDialog({
             </FormField>
 
             <FormField
+              name="diagnosis_en"
               label={t('form.diagnosisEn')}
               error={form.formState.errors.diagnosis_en?.message}
             >
               <Input {...form.register('diagnosis_en')} />
             </FormField>
 
-            <FormField label={t('form.noteTr')} error={form.formState.errors.note_tr?.message}>
+            <FormField
+              name="note_tr"
+              label={t('form.noteTr')}
+              error={form.formState.errors.note_tr?.message}
+            >
               <Input {...form.register('note_tr')} />
             </FormField>
 
-            <FormField label={t('form.noteEn')} error={form.formState.errors.note_en?.message}>
+            <FormField
+              name="note_en"
+              label={t('form.noteEn')}
+              error={form.formState.errors.note_en?.message}
+            >
               <Input {...form.register('note_en')} />
             </FormField>
           </div>
 
-          <FormField label={t('form.tags')}>
+          <FormField name="tags" label={t('form.tags')}>
             <Input {...form.register('tags')} placeholder="kalp, kronik" />
           </FormField>
 
-          <FormField label={t('form.notes')}>
+          <FormField name="notes" label={t('form.notes')}>
             <Input {...form.register('notes')} />
           </FormField>
 
@@ -310,16 +334,18 @@ export function PatientFormDialog({
 }
 
 function FormField({
+  name,
   label,
   error,
   children,
 }: {
+  name: keyof PatientFormValues
   label: string
   error?: string
   children: React.ReactNode
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1.5" data-form-field={name}>
       <Label>{label}</Label>
       {children}
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
@@ -328,18 +354,20 @@ function FormField({
 }
 
 function EnumSelect({
+  name,
   label,
   value,
   onChange,
   options,
 }: {
+  name: keyof PatientFormValues
   label: string
   value: string
   onChange: (value: string) => void
   options: { value: string; label: string }[]
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-1.5" data-form-field={name}>
       <Label>{label}</Label>
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger>
