@@ -6,7 +6,6 @@
   "newPatient": "Yeni hasta",
   "searchPlaceholder": "İsim ile arama yapın…",
   "totalPatients": "{{count}} hasta",
-  "filteredPatients": "{{total}} hastadan {{count}} tanesi",
   "columns": {
     "fullName": "Ad",
     "birthDate": "Doğum Tarihi",

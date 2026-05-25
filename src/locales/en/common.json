@@ -18,5 +18,12 @@
   "confirmDelete": "Delete patient?",
   "confirmDeleteDescription": "This action removes the patient from your local view. It cannot be undone.",
   "yes": "Yes",
-  "no": "No"
+  "no": "No",
+  "nav": {
+    "main": "Main navigation",
+    "patients": "Patients"
+  },
+  "footer": {
+    "copyright": "© {{year}} Abisena. All rights reserved."
+  }
 }

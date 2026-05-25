@@ -6,7 +6,6 @@
   "newPatient": "New patient",
   "searchPlaceholder": "Search by name…",
   "totalPatients": "{{count}} patients",
-  "filteredPatients": "{{count}} of {{total}} patients",
   "columns": {
     "fullName": "Name",
     "birthDate": "Birth date",

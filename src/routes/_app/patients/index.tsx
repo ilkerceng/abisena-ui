@@ -19,7 +19,7 @@ import { patientSearchParamsSchema } from '@/routes/patients/schemas/patient-sch
 import { filterPatients } from '@/routes/patients/utils/patient-filtering'
 import { sortPatients } from '@/routes/patients/utils/patient-sorting'
 
-export const Route = createFileRoute('/patients/')({
+export const Route = createFileRoute('/_app/patients/')({
   validateSearch: (search) => patientSearchParamsSchema.parse(search),
   component: PatientsPage,
 })
@@ -27,7 +27,7 @@ export const Route = createFileRoute('/patients/')({
 function PatientsPage() {
   const { t } = useTranslation('patients')
   const { t: tc } = useTranslation('common')
-  const { params, hasActiveFilters } = usePatientSearchParams()
+  const { params } = usePatientSearchParams()
 
   const {
     patients,
@@ -50,8 +50,6 @@ function PatientsPage() {
     return sortPatients(filtered, params.sort ?? 'appointmentDate_desc')
   }, [patients, params])
 
-  const hasFilters = hasActiveFilters
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -71,12 +69,7 @@ function PatientsPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
-              {hasFilters
-                ? t('filteredPatients', {
-                    count: filteredPatients.length,
-                    total: patients.length,
-                  })
-                : t('totalPatients', { count: patients.length })}
+              {t('totalPatients', { count: filteredPatients.length })}
             </p>
             <RefetchButton
               isFetching={isFetching}

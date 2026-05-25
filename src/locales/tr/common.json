@@ -18,5 +18,12 @@
   "confirmDelete": "Hastayı sil?",
   "confirmDeleteDescription": "Bu işlem hastayı yerel görünümden kaldırır. Geri alınamaz.",
   "yes": "Evet",
-  "no": "Hayır"
+  "no": "Hayır",
+  "nav": {
+    "main": "Ana menü",
+    "patients": "Hastalar"
+  },
+  "footer": {
+    "copyright": "© {{year}} Abisena. Tüm hakları saklıdır."
+  }
 }

@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useMemo } from 'react'
 
-import { Route } from '@/routes/patients/index'
+import { Route } from '@/routes/_app/patients/index'
 import type {
   PatientDepartment,
   PatientPriority,
