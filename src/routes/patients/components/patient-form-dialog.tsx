@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
@@ -106,6 +106,7 @@ export function PatientFormDialog({
 
   const form = useForm<PatientFormValues>({
     defaultValues,
+    mode: 'onChange',
   })
 
   const applyZodErrors = useCallback(
@@ -133,14 +134,23 @@ export function PatientFormDialog({
   )
 
   useEffect(() => {
-    if (!open) return
-    form.reset(patient ? patientToFormValues(patient) : defaultValues)
+    if (open) {
+      form.reset(patient ? patientToFormValues(patient) : defaultValues)
+      return
+    }
+
+    form.reset(defaultValues)
   }, [open, patient, form])
 
+  const languageRef = useRef(i18n.language)
+
   useEffect(() => {
+    if (languageRef.current === i18n.language) return
+    languageRef.current = i18n.language
+
     if (!open || Object.keys(form.formState.errors).length === 0) return
     applyZodErrors(form.getValues())
-  }, [i18n.language, open, applyZodErrors, form.formState.errors])
+  }, [i18n.language, open, applyZodErrors, form])
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
